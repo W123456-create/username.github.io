@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 个人财务追踪器</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff6b9d;
+            --primary-hover: #ff4785;
+            --primary-gradient: linear-gradient(135deg, #ff6b9d, #c44569);
+            --success-color: #2ed573;
+            --danger-color: #ff4757;
+            --warning-color: #ffa502;
+            --bg-color: #fff5f7;
+            --card-bg: #ffffff;
+            --input-bg: #fff0f3;
+            --border-color: #ffdde1;
+            --text-primary: #2d3436;
+            --text-secondary: #636e72;
+            --text-light: #b2bec3;
+            --shadow-sm: 0 2px 4px 0 rgba(255, 107, 157, 0.1);
+            --shadow-md: 0 6px 12px -2px rgba(255, 107, 157, 0.15), 0 3px 6px -2px rgba(255, 107, 157, 0.1);
+            --shadow-lg: 0 12px 24px -4px rgba(255, 107, 157, 0.2), 0 6px 12px -4px rgba(255, 107, 157, 0.15);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.3s ease;
+        }
+        [data-theme="dark"] {
+            --bg-color: #1a1a2e;
+            --card-bg: #16213e;
+            --input-bg: #1f2937;
+            --border-color: #374151;
+            --text-primary: #f3f4f6;
+            --text-secondary: #d1d5db;
+            --text-light: #9ca3af;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.4);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color var(--transition-normal), color var(--transition-normal);
+        }
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            padding: var(--spacing-lg);
+        }
+        .login-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: var(--spacing-xl);
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+        }
+        .login-logo {
+            font-size: 48px;
+            margin-bottom: var(--spacing-md);
+        }
+        .login-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: var(--spacing-xs);
+        }
+        .login-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        .form-group {
+            margin-bottom: var(--spacing-lg);
+        }
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-xs);
+        }
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            transition: border-color var(--transition-fast);
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        .form-input::placeholder {
+            color: var(--text-light);
+        }
+        .btn {
+            width: 100%;
+            padding: 12px 20px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+        .btn-secondary {
+            background: var(--input-bg);
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+        }
+        .btn-secondary:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        .form-footer {
+            text-align: center;
+            margin-top: var(--spacing-lg);
+            padding-top: var(--spacing-lg);
+            border-top: 1px solid var(--border-color);
+        }
+        .form-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .form-link:hover {
+            text-decoration: underline;
+        }
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--danger-color);
+            color: var(--danger-color);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            margin-bottom: var(--spacing-md);
+            display: none;
+        }
+        .success-message {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success-color);
+            color: var(--success-color);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            margin-bottom: var(--spacing-md);
+            display: none;
+        }
+        .avatar-preview {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin: 0 auto var(--spacing-md);
+            color: white;
+        }
+        .input-group {
+            position: relative;
+        }
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            opacity: 0.6;
+        }
+        .password-toggle:hover {
+            opacity: 1;
+        }
+        .theme-toggle-login {
+            position: fixed;
+            top: var(--spacing-lg);
+            right: var(--spacing-lg);
+            padding: 10px 14px;
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 20px;
+            transition: all var(--transition-fast);
+            box-shadow: var(--shadow-md);
+        }
+        .theme-toggle-login:hover {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle-login" id="themeToggle" onclick="toggleTheme()">🌙</button>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div id="loginView">
+                <div class="login-header">
+                    <div class="login-logo">💰</div>
+                    <h1 class="login-title">欢迎回来</h1>
+                    <p class="login-subtitle">登录到您的财务追踪器账户</p>
+                </div>
+
+                <div class="error-message" id="loginError">用户名或密码错误</div>
+                <div class="success-message" id="loginSuccess">登录成功！正在跳转...</div>
+
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label class="form-label">用户名</label>
+                        <input type="text" class="form-input" id="loginUsername" placeholder="请输入用户名" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">密码</label>
+                        <div class="input-group">
+                            <input type="password" class="form-input" id="loginPassword" placeholder="请输入密码" required>
+                            <button type="button" class="password-toggle" onclick="togglePassword('loginPassword')">👁️</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">登录</button>
+                </form>
+
+                <div class="form-footer">
+                    <p>还没有账户？<a class="form-link" onclick="showRegister()">立即注册</a></p>
+                </div>
+            </div>
+
+            <div id="registerView" style="display: none;">
+                <div class="login-header">
+                    <div class="login-logo">💰</div>
+                    <h1 class="login-title">创建账户</h1>
+                    <p class="login-subtitle">注册新账户开始管理您的财务</p>
+                </div>
+
+                <div class="error-message" id="registerError">注册失败，请重试</div>
+
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label class="form-label">用户名</label>
+                        <input type="text" class="form-input" id="regUsername" placeholder="设置用户名" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">邮箱</label>
+                        <input type="email" class="form-input" id="regEmail" placeholder="请输入邮箱" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">密码</label>
+                        <div class="input-group">
+                            <input type="password" class="form-input" id="regPassword" placeholder="设置密码（至少6位）" minlength="6" required>
+                            <button type="button" class="password-toggle" onclick="togglePassword('regPassword')">👁️</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">确认密码</label>
+                        <div class="input-group">
+                            <input type="password" class="form-input" id="regConfirmPassword" placeholder="再次输入密码" minlength="6" required>
+                            <button type="button" class="password-toggle" onclick="togglePassword('regConfirmPassword')">👁️</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">注册</button>
+                </form>
+
+                <div class="form-footer">
+                    <p>已有账户？<a class="form-link" onclick="showLogin()">返回登录</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const USER_KEY = 'finance_users';
+        const SESSION_KEY = 'finance_session';
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('finance_theme', newTheme);
+            document.getElementById('themeToggle').textContent = newTheme === 'dark' ? '☀️' : '🌙';
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('finance_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            document.getElementById('themeToggle').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+        }
+
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function showRegister() {
+            document.getElementById('loginView').style.display = 'none';
+            document.getElementById('registerView').style.display = 'block';
+            document.getElementById('loginError').style.display = 'none';
+            document.getElementById('loginSuccess').style.display = 'none';
+        }
+
+        function showLogin() {
+            document.getElementById('loginView').style.display = 'block';
+            document.getElementById('registerView').style.display = 'none';
+            document.getElementById('registerError').style.display = 'none';
+        }
+
+        function getUsers() {
+            try {
+                return JSON.parse(localStorage.getItem(USER_KEY)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem(USER_KEY, JSON.stringify(users));
+        }
+
+        function setSession(user) {
+            const session = {
+                username: user.username,
+                email: user.email,
+                avatar: user.avatar || '👤',
+                loginTime: new Date().toISOString()
+            };
+            localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        }
+
+        function getSession() {
+            try {
+                return JSON.parse(localStorage.getItem(SESSION_KEY));
+            } catch {
+                return null;
+            }
+        }
+
+        function clearSession() {
+            localStorage.removeItem(SESSION_KEY);
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            const users = getUsers();
+            const user = users.find(u => u.username === username && u.password === password);
+
+            if (user) {
+                setSession(user);
+                document.getElementById('loginError').style.display = 'none';
+                document.getElementById('loginSuccess').style.display = 'block';
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+                document.getElementById('loginSuccess').style.display = 'none';
+            }
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('regUsername').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+
+            if (password !== confirmPassword) {
+                document.getElementById('registerError').textContent = '两次输入的密码不一致';
+                document.getElementById('registerError').style.display = 'block';
+                return;
+            }
+
+            const users = getUsers();
+            if (users.find(u => u.username === username)) {
+                document.getElementById('registerError').textContent = '用户名已存在';
+                document.getElementById('registerError').style.display = 'block';
+                return;
+            }
+
+            if (users.find(u => u.email === email)) {
+                document.getElementById('registerError').textContent = '邮箱已被注册';
+                document.getElementById('registerError').style.display = 'block';
+                return;
+            }
+
+            const avatarUrls = [
+                'https://randomuser.me/api/portraits/women/1.jpg',
+                'https://randomuser.me/api/portraits/women/2.jpg',
+                'https://randomuser.me/api/portraits/women/3.jpg',
+                'https://randomuser.me/api/portraits/women/4.jpg',
+                'https://randomuser.me/api/portraits/women/5.jpg',
+                'https://randomuser.me/api/portraits/women/6.jpg',
+                'https://randomuser.me/api/portraits/women/7.jpg',
+                'https://randomuser.me/api/portraits/women/8.jpg',
+                'https://randomuser.me/api/portraits/men/1.jpg',
+                'https://randomuser.me/api/portraits/men/2.jpg',
+                'https://randomuser.me/api/portraits/men/3.jpg',
+                'https://randomuser.me/api/portraits/men/4.jpg',
+                'https://randomuser.me/api/portraits/men/5.jpg',
+                'https://randomuser.me/api/portraits/men/6.jpg',
+                'https://randomuser.me/api/portraits/men/7.jpg',
+                'https://randomuser.me/api/portraits/men/8.jpg',
+                'https://randomuser.me/api/portraits/women/9.jpg',
+                'https://randomuser.me/api/portraits/women/10.jpg',
+                'https://randomuser.me/api/portraits/women/11.jpg',
+                'https://randomuser.me/api/portraits/women/12.jpg',
+                'https://randomuser.me/api/portraits/men/9.jpg',
+                'https://randomuser.me/api/portraits/men/10.jpg',
+                'https://randomuser.me/api/portraits/men/11.jpg',
+                'https://randomuser.me/api/portraits/men/12.jpg',
+                'https://randomuser.me/api/portraits/women/13.jpg',
+                'https://randomuser.me/api/portraits/women/14.jpg',
+                'https://randomuser.me/api/portraits/women/15.jpg',
+                'https://randomuser.me/api/portraits/women/16.jpg',
+                'https://randomuser.me/api/portraits/men/13.jpg',
+                'https://randomuser.me/api/portraits/men/14.jpg',
+                'https://randomuser.me/api/portraits/men/15.jpg',
+                'https://randomuser.me/api/portraits/men/16.jpg'
+            ];
+            const newUser = {
+                username,
+                email,
+                password,
+                avatar: avatarUrls[Math.floor(Math.random() * avatarUrls.length)],
+                createdAt: new Date().toISOString()
+            };
+
+            users.push(newUser);
+            saveUsers(users);
+
+            setSession(newUser);
+            window.location.href = 'index.html';
+        });
+
+        const session = getSession();
+        if (session) {
+            window.location.href = 'index.html';
+        }
+
+        loadTheme();
+    </script>
+</body>
+</html>

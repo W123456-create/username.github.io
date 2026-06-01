@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>预算目标 - 个人财务追踪器</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff6b9d;
+            --primary-hover: #ff4785;
+            --primary-gradient: linear-gradient(135deg, #ff6b9d, #c44569);
+            --success-color: #2ed573;
+            --danger-color: #ff4757;
+            --warning-color: #ffa502;
+            --bg-color: #fff5f7;
+            --card-bg: #ffffff;
+            --input-bg: #fff0f3;
+            --border-color: #ffdde1;
+            --text-primary: #2d3436;
+            --text-secondary: #636e72;
+            --text-light: #b2bec3;
+            --income-color: #2ed573;
+            --expense-color: #ff6b9d;
+            --shadow-sm: 0 2px 4px 0 rgba(255, 107, 157, 0.1);
+            --shadow-md: 0 6px 12px -2px rgba(255, 107, 157, 0.15), 0 3px 6px -2px rgba(255, 107, 157, 0.1);
+            --shadow-lg: 0 12px 24px -4px rgba(255, 107, 157, 0.2), 0 6px 12px -4px rgba(255, 107, 157, 0.15);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.3s ease;
+        }
+        [data-theme="dark"] {
+            --bg-color: #1a1a2e;
+            --card-bg: #16213e;
+            --input-bg: #1f2937;
+            --border-color: #374151;
+            --text-primary: #f3f4f6;
+            --text-secondary: #d1d5db;
+            --text-light: #9ca3af;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.4);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            transition: background-color var(--transition-normal), color var(--transition-normal);
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: var(--spacing-lg); }
+
+        .navbar {
+            background: var(--card-bg);
+            box-shadow: var(--shadow-md);
+            padding: 0 var(--spacing-lg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+        }
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+        .navbar-brand:hover { color: var(--primary-color); }
+        .navbar-links {
+            display: flex;
+            gap: var(--spacing-xs);
+        }
+        .nav-link {
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all var(--transition-fast);
+        }
+        .nav-link:hover { background: var(--input-bg); color: var(--text-primary); }
+        .nav-link.active { background: var(--primary-color); color: white; }
+        .navbar-right { display: flex; align-items: center; gap: var(--spacing-md); }
+        .theme-toggle {
+            padding: 8px 12px;
+            background: var(--input-bg);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 18px;
+            transition: all var(--transition-fast);
+        }
+        .theme-toggle:hover { background: var(--primary-color); border-color: var(--primary-color); color: white; }
+        .user-section { display: flex; align-items: center; gap: var(--spacing-sm); }
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: white;
+        }
+        .nav-login {
+            padding: 6px 12px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .nav-login:hover { background: var(--primary-hover); }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-xl);
+        }
+        .page-title { font-size: 28px; font-weight: 700; }
+        .page-subtitle { font-size: 14px; color: var(--text-secondary); margin-top: var(--spacing-xs); }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-xl);
+        }
+        @media (max-width: 1024px) { .content-grid { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: var(--spacing-lg);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .card-title { font-size: 18px; font-weight: 600; }
+
+        .form-group { margin-bottom: var(--spacing-md); }
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-xs);
+        }
+        .form-input, .form-select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            transition: border-color var(--transition-fast);
+        }
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        .btn-primary { background: var(--primary-color); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-danger { background: var(--danger-color); color: white; }
+        .btn-danger:hover { opacity: 0.9; }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: var(--spacing-md);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .budget-list, .goal-list { display: flex; flex-direction: column; gap: var(--spacing-md); }
+
+        .budget-item, .goal-item {
+            padding: var(--spacing-md);
+            background: var(--input-bg);
+            border-radius: var(--radius-md);
+        }
+        .budget-header, .goal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-sm);
+        }
+        .budget-name, .goal-name {
+            font-weight: 600;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+        .budget-amount {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .budget-amount .spent { color: var(--expense-color); }
+        .budget-amount .total { color: var(--text-secondary); }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width var(--transition-normal);
+        }
+        .progress-fill.normal { background: var(--success-color); }
+        .progress-fill.warning { background: var(--warning-color); }
+        .progress-fill.danger { background: var(--danger-color); }
+
+        .budget-status {
+            display: flex;
+            justify-content: space-between;
+            margin-top: var(--spacing-xs);
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .goal-detail {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-sm);
+        }
+        .goal-info-item { text-align: center; }
+        .goal-info-value { font-size: 14px; font-weight: 600; }
+        .goal-info-label { font-size: 11px; color: var(--text-secondary); }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-xl);
+            color: var(--text-secondary);
+        }
+        .empty-state-icon { font-size: 48px; margin-bottom: var(--spacing-md); }
+        .empty-state-text { font-size: 14px; }
+
+        .warning-banner {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-left: 4px solid var(--warning-color);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+        [data-theme="dark"] .warning-banner {
+            background: linear-gradient(135deg, #451a03 0%, #78350f 100%);
+        }
+        .warning-icon { font-size: 24px; }
+        .warning-text { flex: 1; }
+        .warning-title { font-weight: 600; font-size: 14px; color: #92400e; }
+        [data-theme="dark"] .warning-title { color: #fcd34d; }
+        .warning-desc { font-size: 13px; color: #a16207; }
+        [data-theme="dark"] .warning-desc { color: #fbbf24; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="index.html" class="navbar-brand">💰 个人财务追踪器</a>
+            <div class="navbar-links">
+                <a href="index.html" class="nav-link">📊 主页</a>
+                <a href="accounts.html" class="nav-link">🏦 账户</a>
+                <a href="budgets.html" class="nav-link active">📊 预算目标</a>
+                <a href="recurring.html" class="nav-link">🔄 周期账务</a>
+                <a href="reports.html" class="nav-link">📈 统计报表</a>
+                <a href="profile.html" class="nav-link" id="navProfile">👤 个人中心</a>
+            </div>
+            <div class="navbar-right">
+                <div class="user-section" id="userSection">
+                    <a href="login.html" class="nav-login" id="navLogin">登录</a>
+                </div>
+                <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">📊 预算与目标</h1>
+                <p class="page-subtitle">设置预算上限，管理财务目标</p>
+            </div>
+        </div>
+
+        <div id="warningBanner" class="warning-banner" style="display: none;">
+            <div class="warning-icon">⚠️</div>
+            <div class="warning-text">
+                <div class="warning-title">预算超支提醒</div>
+                <div class="warning-desc" id="warningDesc">您有预算已超支，请注意调整支出</div>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">💰 预算管理</h2>
+                </div>
+
+                <form id="addBudgetForm" class="form-inline" style="display: grid; grid-template-columns: 1fr 1fr 120px; gap: var(--spacing-md); margin-bottom: var(--spacing-lg);">
+                    <div class="form-group">
+                        <label class="form-label">支出类别</label>
+                        <select class="form-select" id="budgetCategory" required>
+                            <option value="food">🍔 餐饮</option>
+                            <option value="transport">🚗 交通</option>
+                            <option value="entertainment">🎬 娱乐</option>
+                            <option value="shopping">🛒 购物</option>
+                            <option value="medical">💊 医疗</option>
+                            <option value="education">📚 教育</option>
+                            <option value="housing">🏠 住房</option>
+                            <option value="other">☂️ 其他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">预算金额</label>
+                        <input type="number" class="form-input" id="budgetAmount" placeholder="0.00" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: flex-end;">
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">设置预算</button>
+                    </div>
+                </form>
+
+                <h3 class="section-title">📋 当前预算</h3>
+                <div class="budget-list" id="budgetList">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div class="empty-state-text">暂无预算设置</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">🎯 财务目标</h2>
+                </div>
+
+                <form id="addGoalForm" style="margin-bottom: var(--spacing-lg);">
+                    <div class="form-group">
+                        <label class="form-label">目标名称</label>
+                        <input type="text" class="form-input" id="goalName" placeholder="例如：旅行基金" required>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-md);">
+                        <div class="form-group">
+                            <label class="form-label">目标金额</label>
+                            <input type="number" class="form-input" id="goalAmount" placeholder="0.00" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">目标日期</label>
+                            <input type="date" class="form-input" id="goalDate" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">创建目标</button>
+                </form>
+
+                <h3 class="section-title">🏆 我的目标</h3>
+                <div class="goal-list" id="goalList">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🎯</div>
+                        <div class="empty-state-text">暂无财务目标</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script>
+        const SESSION_KEY = 'finance_session';
+
+        function checkUserSession() {
+            const session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+            const userSection = document.getElementById('userSection');
+            const navProfile = document.getElementById('navProfile');
+            
+            if (session) {
+                if (session.avatar && session.avatar.startsWith('data:image')) {
+                    userSection.innerHTML = `
+                        <a href="profile.html" class="user-avatar" title="${session.username}" style="background-image: url(${session.avatar}); background-size: cover; background-position: center;">👤</a>
+                    `;
+                } else {
+                    userSection.innerHTML = `
+                        <a href="profile.html" class="user-avatar" title="${session.username}">${session.avatar}</a>
+                    `;
+                }
+                if (navProfile) navProfile.style.display = '';
+            } else {
+                userSection.innerHTML = `<a href="login.html" class="nav-login">登录</a>`;
+                if (navProfile) navProfile.style.display = 'none';
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('finance_theme', newTheme);
+            document.getElementById('themeToggle').textContent = newTheme === 'dark' ? '☀️' : '🌙';
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('finance_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            document.getElementById('themeToggle').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+        }
+
+        function getCategorySpending(category) {
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+
+            return finance.transactions
+                .filter(t => {
+                    const date = new Date(t.date);
+                    return t.type === 'expense' && 
+                           t.category === category &&
+                           date.getMonth() === currentMonth && 
+                           date.getFullYear() === currentYear;
+                })
+                .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+        }
+
+        function getGoalProgress(goal) {
+            const category = Object.keys(CATEGORIES.expense).find(k => {
+                return CATEGORIES.expense[k].name === goal.name || k === goal.name;
+            });
+            
+            if (category) {
+                return getCategorySpending(category);
+            }
+            
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+            return finance.transactions
+                .filter(t => {
+                    const date = new Date(t.date);
+                    return date.getMonth() === currentMonth && 
+                           date.getFullYear() === currentYear &&
+                           t.type === 'income';
+                })
+                .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+        }
+
+        function renderBudgets() {
+            finance.loadBudgets();
+            const budgetList = document.getElementById('budgetList');
+
+            if (finance.budgets.length === 0) {
+                budgetList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div class="empty-state-text">暂无预算设置</div>
+                    </div>
+                `;
+                return;
+            }
+
+            let warnings = [];
+
+            budgetList.innerHTML = finance.budgets.map(budget => {
+                const categoryInfo = CATEGORIES.expense[budget.category] || { name: budget.category, emoji: '📦' };
+                const spent = getCategorySpending(budget.category);
+                const percentage = Math.min((spent / budget.amount) * 100, 100);
+                const remaining = budget.amount - spent;
+
+                let progressClass = 'normal';
+                if (percentage >= 100) {
+                    progressClass = 'danger';
+                    warnings.push(`${categoryInfo.name}已超支 ¥${Math.abs(remaining).toFixed(2)}`);
+                } else if (percentage >= 80) {
+                    progressClass = 'warning';
+                }
+
+                return `
+                    <div class="budget-item">
+                        <div class="budget-header">
+                            <span class="budget-name">${categoryInfo.emoji} ${categoryInfo.name}</span>
+                            <span class="budget-amount">
+                                <span class="spent">¥${spent.toFixed(2)}</span>
+                                <span class="total"> / ¥${budget.amount.toFixed(2)}</span>
+                            </span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill ${progressClass}" style="width: ${percentage}%"></div>
+                        </div>
+                        <div class="budget-status">
+                            <span>${percentage.toFixed(1)}% 已使用</span>
+                            <span>${remaining >= 0 ? '剩余 ¥' + remaining.toFixed(2) : '超支 ¥' + Math.abs(remaining).toFixed(2)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (warnings.length > 0) {
+                document.getElementById('warningBanner').style.display = 'flex';
+                document.getElementById('warningDesc').textContent = warnings.join('；');
+            } else {
+                document.getElementById('warningBanner').style.display = 'none';
+            }
+        }
+
+        function renderGoals() {
+            finance.loadGoals();
+            const goalList = document.getElementById('goalList');
+
+            if (finance.goals.length === 0) {
+                goalList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🎯</div>
+                        <div class="empty-state-text">暂无财务目标</div>
+                    </div>
+                `;
+                return;
+            }
+
+            goalList.innerHTML = finance.goals.map(goal => {
+                const progress = getGoalProgress(goal);
+                const percentage = Math.min((progress / goal.targetAmount) * 100, 100);
+                const remaining = goal.targetAmount - progress;
+                const now = new Date();
+                const targetDate = new Date(goal.targetDate);
+                const daysLeft = Math.ceil((targetDate - now) / (1000 * 60 * 60 * 24));
+
+                let progressClass = 'normal';
+                if (percentage >= 100) progressClass = 'danger';
+
+                return `
+                    <div class="goal-item">
+                        <div class="goal-header">
+                            <span class="goal-name">🎯 ${goal.name}</span>
+                            <button class="btn btn-danger" style="padding: 4px 8px; font-size: 12px;" onclick="deleteGoal(${goal.id})">删除</button>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill ${progressClass}" style="width: ${percentage}%"></div>
+                        </div>
+                        <div class="goal-detail">
+                            <div class="goal-info-item">
+                                <div class="goal-info-value">¥${progress.toFixed(2)}</div>
+                                <div class="goal-info-label">已存</div>
+                            </div>
+                            <div class="goal-info-item">
+                                <div class="goal-info-value">¥${goal.targetAmount.toFixed(2)}</div>
+                                <div class="goal-info-label">目标</div>
+                            </div>
+                            <div class="goal-info-item">
+                                <div class="goal-info-value">${percentage.toFixed(1)}%</div>
+                                <div class="goal-info-label">完成度</div>
+                            </div>
+                            <div class="goal-info-item">
+                                <div class="goal-info-value">${daysLeft > 0 ? daysLeft + '天' : '已到期'}</div>
+                                <div class="goal-info-label">剩余天数</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteGoal(id) {
+            if (confirm('确定要删除这个目标吗？')) {
+                finance.deleteGoal(id);
+                renderGoals();
+            }
+        }
+
+        document.getElementById('addBudgetForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const category = document.getElementById('budgetCategory').value;
+            const amount = parseFloat(document.getElementById('budgetAmount').value);
+            
+            finance.addBudget(category, amount);
+            document.getElementById('budgetAmount').value = '';
+            
+            renderBudgets();
+        });
+
+        document.getElementById('addGoalForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('goalName').value;
+            const amount = parseFloat(document.getElementById('goalAmount').value);
+            const date = document.getElementById('goalDate').value;
+            
+            finance.addGoal(name, amount, date);
+            document.getElementById('goalName').value = '';
+            document.getElementById('goalAmount').value = '';
+            document.getElementById('goalDate').value = '';
+            
+            renderGoals();
+        });
+
+        loadTheme();
+        checkUserSession();
+        finance.loadAll();
+        renderBudgets();
+        renderGoals();
+    </script>
+</body>
+</html>

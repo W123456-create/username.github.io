@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>统计报表 - 个人财务追踪器</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff6b9d;
+            --primary-hover: #ff4785;
+            --primary-gradient: linear-gradient(135deg, #ff6b9d, #c44569);
+            --success-color: #2ed573;
+            --danger-color: #ff4757;
+            --warning-color: #ffa502;
+            --bg-color: #fff5f7;
+            --card-bg: #ffffff;
+            --input-bg: #fff0f3;
+            --border-color: #ffdde1;
+            --text-primary: #2d3436;
+            --text-secondary: #636e72;
+            --text-light: #b2bec3;
+            --income-color: #2ed573;
+            --expense-color: #ff6b9d;
+            --shadow-sm: 0 2px 4px 0 rgba(255, 107, 157, 0.1);
+            --shadow-md: 0 6px 12px -2px rgba(255, 107, 157, 0.15), 0 3px 6px -2px rgba(255, 107, 157, 0.1);
+            --shadow-lg: 0 12px 24px -4px rgba(255, 107, 157, 0.2), 0 6px 12px -4px rgba(255, 107, 157, 0.15);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.3s ease;
+        }
+        [data-theme="dark"] {
+            --bg-color: #1a1a2e;
+            --card-bg: #16213e;
+            --input-bg: #1f2937;
+            --border-color: #374151;
+            --text-primary: #f3f4f6;
+            --text-secondary: #d1d5db;
+            --text-light: #9ca3af;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.4);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            transition: background-color var(--transition-normal), color var(--transition-normal);
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: var(--spacing-lg); }
+
+        .navbar {
+            background: var(--card-bg);
+            box-shadow: var(--shadow-md);
+            padding: 0 var(--spacing-lg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+        }
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+        .navbar-brand:hover { color: var(--primary-color); }
+        .navbar-links {
+            display: flex;
+            gap: var(--spacing-xs);
+        }
+        .nav-link {
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all var(--transition-fast);
+        }
+        .nav-link:hover { background: var(--input-bg); color: var(--text-primary); }
+        .nav-link.active { background: var(--primary-color); color: white; }
+        .navbar-right { display: flex; align-items: center; gap: var(--spacing-md); }
+        .theme-toggle {
+            padding: 8px 12px;
+            background: var(--input-bg);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 18px;
+            transition: all var(--transition-fast);
+        }
+        .theme-toggle:hover { background: var(--primary-color); border-color: var(--primary-color); color: white; }
+        .user-section { display: flex; align-items: center; gap: var(--spacing-sm); }
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: white;
+        }
+        .nav-login {
+            padding: 6px 12px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .nav-login:hover { background: var(--primary-hover); }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-xl);
+        }
+        .page-title { font-size: 28px; font-weight: 700; }
+        .page-subtitle { font-size: 14px; color: var(--text-secondary); margin-top: var(--spacing-xs); }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+        .stat-card {
+            background: var(--card-bg);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+        }
+        .stat-card-header { display: flex; align-items: center; gap: var(--spacing-sm); margin-bottom: var(--spacing-md); }
+        .stat-card-icon { font-size: 24px; }
+        .stat-card-label { font-size: 14px; color: var(--text-secondary); font-weight: 500; }
+        .stat-card-value { font-size: 28px; font-weight: 700; margin-bottom: var(--spacing-xs); }
+        .stat-card-value.income { color: var(--income-color); }
+        .stat-card-value.expense { color: var(--expense-color); }
+        .stat-card-value.balance { color: var(--primary-color); }
+        .stat-card-subtitle { font-size: 13px; color: var(--text-light); }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: var(--spacing-xl);
+            margin-bottom: var(--spacing-xl);
+        }
+        @media (max-width: 900px) { .chart-grid { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: var(--spacing-lg);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .card-title { font-size: 18px; font-weight: 600; }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .time-filter {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-lg);
+        }
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid var(--border-color);
+            background: var(--input-bg);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            color: var(--text-secondary);
+        }
+        .filter-btn:hover { border-color: var(--primary-color); color: var(--primary-color); }
+        .filter-btn.active { background: var(--primary-color); border-color: var(--primary-color); color: white; }
+
+        .category-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+        .category-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: var(--spacing-sm) 0;
+        }
+        .category-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        .category-info { flex: 1; }
+        .category-name { font-size: 14px; font-weight: 500; }
+        .category-amount { font-size: 12px; color: var(--text-secondary); }
+        .category-percent {
+            font-size: 14px;
+            font-weight: 600;
+            min-width: 50px;
+            text-align: right;
+        }
+
+        .top-transactions {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+        .transaction-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--input-bg);
+            border-radius: var(--radius-md);
+        }
+        .transaction-info { display: flex; align-items: center; gap: var(--spacing-sm); }
+        .transaction-icon { font-size: 18px; }
+        .transaction-name { font-size: 14px; font-weight: 500; }
+        .transaction-date { font-size: 12px; color: var(--text-secondary); }
+        .transaction-amount { font-size: 14px; font-weight: 600; }
+        .transaction-amount.income { color: var(--income-color); }
+        .transaction-amount.expense { color: var(--expense-color); }
+
+        .trend-indicator {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            font-size: 12px;
+        }
+        .trend-indicator.up { color: var(--success-color); }
+        .trend-indicator.down { color: var(--danger-color); }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-lg);
+            margin-top: var(--spacing-lg);
+        }
+        .summary-item {
+            text-align: center;
+            padding: var(--spacing-md);
+            background: var(--input-bg);
+            border-radius: var(--radius-md);
+        }
+        .summary-value { font-size: 20px; font-weight: 700; }
+        .summary-label { font-size: 12px; color: var(--text-secondary); }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="index.html" class="navbar-brand">💰 个人财务追踪器</a>
+            <div class="navbar-links">
+                <a href="index.html" class="nav-link">📊 主页</a>
+                <a href="accounts.html" class="nav-link">🏦 账户</a>
+                <a href="budgets.html" class="nav-link">📊 预算目标</a>
+                <a href="recurring.html" class="nav-link">🔄 周期账务</a>
+                <a href="reports.html" class="nav-link active">📈 统计报表</a>
+                <a href="profile.html" class="nav-link" id="navProfile">👤 个人中心</a>
+            </div>
+            <div class="navbar-right">
+                <div class="user-section" id="userSection">
+                    <a href="login.html" class="nav-login" id="navLogin">登录</a>
+                </div>
+                <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">📈 统计报表</h1>
+                <p class="page-subtitle">查看您的财务数据和分析报告</p>
+            </div>
+        </div>
+
+        <div class="time-filter">
+            <button class="filter-btn active" data-period="week">本周</button>
+            <button class="filter-btn" data-period="month">本月</button>
+            <button class="filter-btn" data-period="quarter">本季度</button>
+            <button class="filter-btn" data-period="year">本年</button>
+            <button class="filter-btn" data-period="all">全部</button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-icon">💰</span>
+                    <span class="stat-card-label">总收入</span>
+                </div>
+                <div class="stat-card-value income" id="totalIncome">¥0.00</div>
+                <div class="stat-card-subtitle" id="incomeTrend"></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-icon">📉</span>
+                    <span class="stat-card-label">总支出</span>
+                </div>
+                <div class="stat-card-value expense" id="totalExpense">¥0.00</div>
+                <div class="stat-card-subtitle" id="expenseTrend"></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-icon">📊</span>
+                    <span class="stat-card-label">结余</span>
+                </div>
+                <div class="stat-card-value balance" id="totalBalance">¥0.00</div>
+                <div class="stat-card-subtitle" id="transactionCount">0 笔交易</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-icon">🏠</span>
+                    <span class="stat-card-label">储蓄率</span>
+                </div>
+                <div class="stat-card-value balance" id="savingsRate">0%</div>
+                <div class="stat-card-subtitle">收入中存入的比例</div>
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📊 收支趋势</h2>
+                </div>
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">🍔 支出分布</h2>
+                </div>
+                <div class="chart-container">
+                    <canvas id="expenseChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">💰 收入分布</h2>
+                </div>
+                <div class="chart-container">
+                    <canvas id="incomeChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📋 支出类别排名</h2>
+                </div>
+                <div class="category-list" id="categoryRanking"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">💳 最近交易</h2>
+            </div>
+            <div class="top-transactions" id="recentTransactions"></div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script>
+        let trendChart = null;
+        let expenseChart = null;
+        let incomeChart = null;
+        let currentPeriod = 'month';
+        const SESSION_KEY = 'finance_session';
+
+        function checkUserSession() {
+            const session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+            const userSection = document.getElementById('userSection');
+            const navProfile = document.getElementById('navProfile');
+            
+            if (session) {
+                if (session.avatar && session.avatar.startsWith('data:image')) {
+                    userSection.innerHTML = `
+                        <a href="profile.html" class="user-avatar" title="${session.username}" style="background-image: url(${session.avatar}); background-size: cover; background-position: center;">👤</a>
+                    `;
+                } else {
+                    userSection.innerHTML = `
+                        <a href="profile.html" class="user-avatar" title="${session.username}">${session.avatar}</a>
+                    `;
+                }
+                if (navProfile) navProfile.style.display = '';
+            } else {
+                userSection.innerHTML = `<a href="login.html" class="nav-login">登录</a>`;
+                if (navProfile) navProfile.style.display = 'none';
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('finance_theme', newTheme);
+            document.getElementById('themeToggle').textContent = newTheme === 'dark' ? '☀️' : '🌙';
+            updateCharts();
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('finance_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            document.getElementById('themeToggle').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+        }
+
+        function getDateRange(period) {
+            const now = new Date();
+            let startDate, endDate;
+            endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+            switch (period) {
+                case 'week':
+                    startDate = new Date(now);
+                    startDate.setDate(now.getDate() - 7);
+                    break;
+                case 'month':
+                    startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+                    break;
+                case 'quarter':
+                    const quarter = Math.floor(now.getMonth() / 3);
+                    startDate = new Date(now.getFullYear(), quarter * 3, 1);
+                    break;
+                case 'year':
+                    startDate = new Date(now.getFullYear(), 0, 1);
+                    break;
+                case 'all':
+                    startDate = new Date(2000, 0, 1);
+                    break;
+            }
+
+            return { startDate, endDate };
+        }
+
+        function filterTransactions(period) {
+            const { startDate, endDate } = getDateRange(period);
+            return finance.transactions.filter(t => {
+                const date = new Date(t.date);
+                return date >= startDate && date <= endDate;
+            });
+        }
+
+        function calculateStats(transactions) {
+            const income = transactions
+                .filter(t => t.type === 'income')
+                .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+
+            const expense = transactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+
+            const balance = income - expense;
+            const savingsRate = income > 0 ? ((income - expense) / income * 100) : 0;
+
+            return { income, expense, balance, savingsRate, count: transactions.length };
+        }
+
+        function updateStats() {
+            const transactions = filterTransactions(currentPeriod);
+            const stats = calculateStats(transactions);
+
+            document.getElementById('totalIncome').textContent = finance.formatCurrency(stats.income);
+            document.getElementById('totalExpense').textContent = finance.formatCurrency(stats.expense);
+            document.getElementById('totalBalance').textContent = finance.formatCurrency(stats.balance);
+            document.getElementById('totalBalance').className = `stat-card-value ${stats.balance >= 0 ? 'balance' : 'expense'}`;
+            document.getElementById('savingsRate').textContent = stats.savingsRate.toFixed(1) + '%';
+            document.getElementById('transactionCount').textContent = stats.count + ' 笔交易';
+        }
+
+        function updateCharts() {
+            const transactions = filterTransactions(currentPeriod);
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const textColor = isDark ? '#d1d5db' : '#6b7280';
+            const gridColor = isDark ? '#374151' : '#e5e7eb';
+
+            const trendCtx = document.getElementById('trendChart').getContext('2d');
+            const expenseCtx = document.getElementById('expenseChart').getContext('2d');
+            const incomeCtx = document.getElementById('incomeChart').getContext('2d');
+
+            const days = [];
+            const incomeData = [];
+            const expenseData = [];
+
+            const { startDate, endDate } = getDateRange(currentPeriod);
+            const currentDate = new Date(startDate);
+
+            while (currentDate <= endDate) {
+                const dateStr = currentDate.toISOString().split('T')[0];
+                days.push(dateStr);
+
+                const dayIncome = transactions
+                    .filter(t => t.date === dateStr && t.type === 'income')
+                    .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+
+                const dayExpense = transactions
+                    .filter(t => t.date === dateStr && t.type === 'expense')
+                    .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+
+                incomeData.push(dayIncome);
+                expenseData.push(dayExpense);
+
+                currentDate.setDate(currentDate.getDate() + 1);
+            }
+
+            if (trendChart) trendChart.destroy();
+            trendChart = new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: days,
+                    datasets: [
+                        {
+                            label: '收入',
+                            data: incomeData,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: '支出',
+                            data: expenseData,
+                            borderColor: '#ef4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: textColor }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: textColor },
+                            grid: { color: gridColor }
+                        },
+                        y: {
+                            ticks: { color: textColor },
+                            grid: { color: gridColor }
+                        }
+                    }
+                }
+            });
+
+            const expenseByCategory = {};
+            transactions.filter(t => t.type === 'expense').forEach(t => {
+                const category = CATEGORIES.expense[t.category] || { name: t.category, emoji: '📦' };
+                const key = category.name;
+                expenseByCategory[key] = (expenseByCategory[key] || 0) + parseFloat(t.amount);
+            });
+
+            const expenseLabels = Object.keys(expenseByCategory);
+            const expenseValues = Object.values(expenseByCategory);
+            const expenseColors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
+
+            if (incomeChart) incomeChart.destroy();
+            incomeChart = new Chart(expenseCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: expenseLabels,
+                    datasets: [{
+                        data: expenseValues,
+                        backgroundColor: expenseColors.slice(0, expenseLabels.length)
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { color: textColor }
+                        }
+                    }
+                }
+            });
+
+            const incomeByCategory = {};
+            transactions.filter(t => t.type === 'income').forEach(t => {
+                const category = CATEGORIES.income[t.category] || { name: t.category, emoji: '💼' };
+                const key = category.name;
+                incomeByCategory[key] = (incomeByCategory[key] || 0) + parseFloat(t.amount);
+            });
+
+            const incomeLabels = Object.keys(incomeByCategory);
+            const incomeValues = Object.values(incomeByCategory);
+            const incomeColors = ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ec4899', '#14b8a6'];
+
+            if (expenseChart) expenseChart.destroy();
+            expenseChart = new Chart(incomeCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: incomeLabels,
+                    datasets: [{
+                        data: incomeValues,
+                        backgroundColor: incomeColors.slice(0, incomeLabels.length)
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { color: textColor }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateCategoryRanking() {
+            const transactions = filterTransactions(currentPeriod);
+            const expenseByCategory = {};
+
+            transactions.filter(t => t.type === 'expense').forEach(t => {
+                const category = CATEGORIES.expense[t.category] || { name: t.category, emoji: '📦' };
+                const key = category.name;
+                if (!expenseByCategory[key]) {
+                    expenseByCategory[key] = {
+                        name: key,
+                        emoji: category.emoji,
+                        amount: 0,
+                        count: 0
+                    };
+                }
+                expenseByCategory[key].amount += parseFloat(t.amount);
+                expenseByCategory[key].count++;
+            });
+
+            const sorted = Object.values(expenseByCategory).sort((a, b) => b.amount - a.amount);
+            const total = sorted.reduce((sum, c) => sum + c.amount, 0);
+
+            const rankingHtml = sorted.length > 0 ? sorted.slice(0, 8).map((cat, index) => {
+                const percent = total > 0 ? (cat.amount / total * 100) : 0;
+                const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
+                return `
+                    <div class="category-item">
+                        <div class="category-icon" style="background: ${colors[index % colors.length]}20;">${cat.emoji}</div>
+                        <div class="category-info">
+                            <div class="category-name">${cat.name}</div>
+                            <div class="category-amount">${finance.formatCurrency(cat.amount)} · ${cat.count}笔</div>
+                        </div>
+                        <div class="category-percent" style="color: ${colors[index % colors.length]}">${percent.toFixed(1)}%</div>
+                    </div>
+                `;
+            }).join('') : '<div class="empty-state"><div class="empty-state-text">暂无数据</div></div>';
+
+            document.getElementById('categoryRanking').innerHTML = rankingHtml;
+        }
+
+        function updateRecentTransactions() {
+            const recent = finance.transactions.slice(0, 10);
+            const html = recent.length > 0 ? recent.map(t => {
+                const category = t.type === 'income' 
+                    ? CATEGORIES.income[t.category] 
+                    : CATEGORIES.expense[t.category];
+                const categoryInfo = category || { name: t.category, emoji: '📦' };
+
+                return `
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <span class="transaction-icon">${categoryInfo.emoji}</span>
+                            <div>
+                                <div class="transaction-name">${t.categoryName}</div>
+                                <div class="transaction-date">${finance.formatDate(t.date)}</div>
+                            </div>
+                        </div>
+                        <div class="transaction-amount ${t.type}">
+                            ${t.type === 'income' ? '+' : '-'}${finance.formatCurrency(t.amount)}
+                        </div>
+                    </div>
+                `;
+            }).join('') : '<div class="empty-state"><div class="empty-state-text">暂无交易记录</div></div>';
+
+            document.getElementById('recentTransactions').innerHTML = html;
+        }
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentPeriod = this.dataset.period;
+                updateStats();
+                updateCharts();
+                updateCategoryRanking();
+            });
+        });
+
+        loadTheme();
+        checkUserSession();
+        finance.loadAll();
+        updateStats();
+        updateCharts();
+        updateCategoryRanking();
+        updateRecentTransactions();
+    </script>
+</body>
+</html>

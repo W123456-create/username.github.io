@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - 个人财务追踪器</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff6b9d;
+            --primary-hover: #ff4785;
+            --primary-gradient: linear-gradient(135deg, #ff6b9d, #c44569);
+            --success-color: #2ed573;
+            --danger-color: #ff4757;
+            --warning-color: #ffa502;
+            --bg-color: #fff5f7;
+            --card-bg: #ffffff;
+            --input-bg: #fff0f3;
+            --border-color: #ffdde1;
+            --text-primary: #2d3436;
+            --text-secondary: #636e72;
+            --text-light: #b2bec3;
+            --income-color: #2ed573;
+            --expense-color: #ff6b9d;
+            --shadow-sm: 0 2px 4px 0 rgba(255, 107, 157, 0.1);
+            --shadow-md: 0 6px 12px -2px rgba(255, 107, 157, 0.15), 0 3px 6px -2px rgba(255, 107, 157, 0.1);
+            --shadow-lg: 0 12px 24px -4px rgba(255, 107, 157, 0.2), 0 6px 12px -4px rgba(255, 107, 157, 0.15);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.3s ease;
+        }
+        [data-theme="dark"] {
+            --bg-color: #1a1a2e;
+            --card-bg: #16213e;
+            --input-bg: #1f2937;
+            --border-color: #374151;
+            --text-primary: #f3f4f6;
+            --text-secondary: #d1d5db;
+            --text-light: #9ca3af;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.4);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            transition: background-color var(--transition-normal), color var(--transition-normal);
+        }
+        .container { max-width: 1000px; margin: 0 auto; padding: var(--spacing-lg); }
+
+        .navbar {
+            background: var(--card-bg);
+            box-shadow: var(--shadow-md);
+            padding: 0 var(--spacing-lg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+        }
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+        .navbar-brand:hover { color: var(--primary-color); }
+        .navbar-links {
+            display: flex;
+            gap: var(--spacing-xs);
+        }
+        .nav-link {
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all var(--transition-fast);
+        }
+        .nav-link:hover { background: var(--input-bg); color: var(--text-primary); }
+        .nav-link.active { background: var(--primary-color); color: white; }
+        .navbar-right { display: flex; align-items: center; gap: var(--spacing-md); }
+        .theme-toggle {
+            padding: 8px 12px;
+            background: var(--input-bg);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 18px;
+            transition: all var(--transition-fast);
+        }
+        .theme-toggle:hover { background: var(--primary-color); border-color: var(--primary-color); color: white; }
+
+        .profile-header {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: var(--spacing-xl);
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+        }
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            background-image: none;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin: 0 auto var(--spacing-md);
+            color: white;
+            cursor: pointer;
+            transition: transform var(--transition-fast);
+        }
+        .profile-avatar:hover {
+            transform: scale(1.05);
+        }
+        .profile-avatar.has-image {
+            background-image: var(--avatar-url);
+        }
+
+        .profile-name {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: var(--spacing-xs);
+        }
+        .profile-email {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-md);
+        }
+        .profile-stats {
+            display: flex;
+            justify-content: center;
+            gap: var(--spacing-xl);
+        }
+        .profile-stat {
+            text-align: center;
+        }
+        .profile-stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        .profile-stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .card-title { font-size: 18px; font-weight: 600; }
+
+        .settings-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+        .settings-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--spacing-md);
+            background: var(--input-bg);
+            border-radius: var(--radius-md);
+        }
+        .settings-info {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+        .settings-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .settings-icon.theme { background: rgba(99, 102, 241, 0.2); }
+        .settings-icon.notifications { background: rgba(16, 185, 129, 0.2); }
+        .settings-icon.security { background: rgba(245, 158, 11, 0.2); }
+        .settings-icon.data { background: rgba(59, 130, 246, 0.2); }
+        .settings-icon.help { background: rgba(139, 92, 246, 0.2); }
+        .settings-name {
+            font-weight: 500;
+            font-size: 15px;
+        }
+        .settings-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--border-color);
+            transition: var(--transition-fast);
+            border-radius: 26px;
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: var(--transition-fast);
+            border-radius: 50%;
+        }
+        .toggle-switch input:checked + .toggle-slider {
+            background-color: var(--primary-color);
+        }
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        .btn-primary { background: var(--primary-color); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-danger { background: var(--danger-color); color: white; }
+        .btn-danger:hover { opacity: 0.9; }
+        .btn-secondary { background: var(--input-bg); color: var(--text-primary); border: 2px solid var(--border-color); }
+        .btn-secondary:hover { border-color: var(--primary-color); color: var(--primary-color); }
+
+        .form-group {
+            margin-bottom: var(--spacing-md);
+        }
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-xs);
+        }
+        .form-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            transition: border-color var(--transition-fast);
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-md);
+            max-height: 300px;
+            overflow-y: auto;
+            padding: var(--spacing-sm);
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary-color) var(--input-bg);
+        }
+        .avatar-grid::-webkit-scrollbar {
+            width: 6px;
+        }
+        .avatar-grid::-webkit-scrollbar-track {
+            background: var(--input-bg);
+            border-radius: 3px;
+        }
+        .avatar-grid::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 3px;
+        }
+        .avatar-option {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: var(--input-bg);
+            border: 3px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+        .avatar-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .avatar-option:hover {
+            border-color: var(--primary-color);
+            transform: scale(1.1);
+            box-shadow: var(--shadow-lg);
+        }
+        .avatar-option.selected {
+            border-color: var(--primary-color);
+            background: rgba(99, 102, 241, 0.2);
+            transform: scale(1.15);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.3);
+        }
+        .avatar-upload {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-md);
+            background: var(--input-bg);
+            border-radius: var(--radius-md);
+            border: 2px dashed var(--border-color);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        .avatar-upload:hover {
+            border-color: var(--primary-color);
+            background: rgba(99, 102, 241, 0.1);
+        }
+        .avatar-upload-icon {
+            font-size: 32px;
+        }
+        .avatar-upload-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        .avatar-upload-input {
+            display: none;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.show {
+            display: flex;
+        }
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            max-width: 400px;
+            width: 90%;
+            box-shadow: var(--shadow-lg);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+        .modal-footer {
+            display: flex;
+            gap: var(--spacing-md);
+            justify-content: flex-end;
+            margin-top: var(--spacing-lg);
+        }
+
+        .danger-zone {
+            border: 2px solid var(--danger-color);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-lg);
+        }
+        .danger-zone-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--danger-color);
+            margin-bottom: var(--spacing-md);
+        }
+        .danger-zone-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-md);
+        }
+        .btn-group {
+            display: flex;
+            gap: var(--spacing-md);
+        }
+
+        .notification-badge {
+            background: var(--danger-color);
+            color: white;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: var(--spacing-sm);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="index.html" class="navbar-brand">💰 个人财务追踪器</a>
+            <div class="navbar-links">
+                <a href="index.html" class="nav-link">📊 主页</a>
+                <a href="accounts.html" class="nav-link">🏦 账户</a>
+                <a href="budgets.html" class="nav-link">📊 预算目标</a>
+                <a href="recurring.html" class="nav-link">🔄 周期账务</a>
+                <a href="reports.html" class="nav-link">📈 统计报表</a>
+                <a href="profile.html" class="nav-link active">👤 个人中心</a>
+            </div>
+            <div class="navbar-right">
+                <div class="user-section" id="userSection">
+                    <a href="login.html" class="nav-login" id="navLogin">登录</a>
+                </div>
+                <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="profile-header">
+            <div class="profile-avatar" id="profileAvatar" onclick="showAvatarModal()">😀</div>
+            <h1 class="profile-name" id="profileName">用户名</h1>
+            <p class="profile-email" id="profileEmail">email@example.com</p>
+            <div class="profile-stats">
+                <div class="profile-stat">
+                    <div class="profile-stat-value" id="totalTransactions">0</div>
+                    <div class="profile-stat-label">总交易数</div>
+                </div>
+                <div class="profile-stat">
+                    <div class="profile-stat-value" id="memberDays">0</div>
+                    <div class="profile-stat-label">使用天数</div>
+                </div>
+                <div class="profile-stat">
+                    <div class="profile-stat-value" id="accountCount">0</div>
+                    <div class="profile-stat-label">账户数量</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">⚙️ 账户设置</h2>
+            </div>
+            <div class="settings-list">
+                <div class="settings-item">
+                    <div class="settings-info">
+                        <div class="settings-icon theme">🎨</div>
+                        <div>
+                            <div class="settings-name">深色模式</div>
+                            <div class="settings-desc">切换深色/浅色主题</div>
+                        </div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="darkModeToggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="settings-item">
+                    <div class="settings-info">
+                        <div class="settings-icon notifications">🔔</div>
+                        <div>
+                            <div class="settings-name">预算提醒</div>
+                            <div class="settings-desc">当支出超过预算时通知</div>
+                        </div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="budgetAlertToggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="settings-item">
+                    <div class="settings-info">
+                        <div class="settings-icon notifications">📧</div>
+                        <div>
+                            <div class="settings-name">邮件通知</div>
+                            <div class="settings-desc">接收定期财务摘要邮件</div>
+                        </div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="emailAlertToggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="settings-item" style="cursor: pointer;" onclick="showEditProfileModal()">
+                    <div class="settings-info">
+                        <div class="settings-icon security">✏️</div>
+                        <div>
+                            <div class="settings-name">编辑个人资料</div>
+                            <div class="settings-desc">修改用户名和邮箱</div>
+                        </div>
+                    </div>
+                    <span>→</span>
+                </div>
+                <div class="settings-item" style="cursor: pointer;" onclick="showPasswordModal()">
+                    <div class="settings-info">
+                        <div class="settings-icon security">🔒</div>
+                        <div>
+                            <div class="settings-name">修改密码</div>
+                            <div class="settings-desc">更新您的账户密码</div>
+                        </div>
+                    </div>
+                    <span>→</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">📊 数据管理</h2>
+            </div>
+            <div class="settings-list">
+                <div class="settings-item" style="cursor: pointer;" onclick="exportData()">
+                    <div class="settings-info">
+                        <div class="settings-icon data">📤</div>
+                        <div>
+                            <div class="settings-name">导出数据</div>
+                            <div class="settings-desc">下载所有财务数据备份</div>
+                        </div>
+                    </div>
+                    <span>→</span>
+                </div>
+                <div class="settings-item" style="cursor: pointer;" onclick="showImportModal()">
+                    <div class="settings-info">
+                        <div class="settings-icon data">📥</div>
+                        <div>
+                            <div class="settings-name">导入数据</div>
+                            <div class="settings-desc">从备份文件恢复数据</div>
+                        </div>
+                    </div>
+                    <span>→</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">🆘 帮助与支持</h2>
+            </div>
+            <div class="settings-list">
+                <div class="settings-item" style="cursor: pointer;" onclick="showHelpModal()">
+                    <div class="settings-info">
+                        <div class="settings-icon help">❓</div>
+                        <div>
+                            <div class="settings-name">使用指南</div>
+                            <div class="settings-desc">了解如何更好地使用应用</div>
+                        </div>
+                    </div>
+                    <span>→</span>
+                </div>
+                <div class="settings-item" style="cursor: pointer;" onclick="showAboutModal()">
+                    <div class="settings-info">
+                        <div class="settings-icon help">ℹ️</div>
+                        <div>
+                            <div class="settings-name">关于应用</div>
+                            <div class="settings-desc">版本信息和版权信息</div>
+                        </div>
+                    </div>
+                    <span>→</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">⚠️ 危险区域</h2>
+            </div>
+            <div class="danger-zone">
+                <div class="danger-zone-title">⚡ 账户操作</div>
+                <div class="danger-zone-desc">这些操作不可逆，请谨慎操作。</div>
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="clearAllData()">清除所有数据</button>
+                    <button class="btn btn-danger" onclick="logout()">退出登录</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="avatarModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">选择头像</h3>
+                <button class="modal-close" onclick="closeAvatarModal()">×</button>
+            </div>
+            <div class="avatar-grid" id="avatarGrid"></div>
+            <label class="avatar-upload" id="avatarUpload">
+                <span class="avatar-upload-icon">📷</span>
+                <span class="avatar-upload-text">点击上传自定义头像</span>
+                <input type="file" class="avatar-upload-input" id="avatarInput" accept="image/*">
+            </label>
+        </div>
+    </div>
+
+    <div class="modal" id="editProfileModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">编辑个人资料</h3>
+                <button class="modal-close" onclick="closeEditProfileModal()">×</button>
+            </div>
+            <form id="editProfileForm">
+                <div class="form-group">
+                    <label class="form-label">用户名</label>
+                    <input type="text" class="form-input" id="editUsername" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">邮箱</label>
+                    <input type="email" class="form-input" id="editEmail" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeEditProfileModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="passwordModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">修改密码</h3>
+                <button class="modal-close" onclick="closePasswordModal()">×</button>
+            </div>
+            <form id="passwordForm">
+                <div class="form-group">
+                    <label class="form-label">当前密码</label>
+                    <input type="password" class="form-input" id="currentPassword" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">新密码</label>
+                    <input type="password" class="form-input" id="newPassword" minlength="6" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">确认新密码</label>
+                    <input type="password" class="form-input" id="confirmNewPassword" minlength="6" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closePasswordModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">确认修改</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="importModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">导入数据</h3>
+                <button class="modal-close" onclick="closeImportModal()">×</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">选择备份文件</label>
+                <input type="file" class="form-input" id="importFile" accept=".json">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeImportModal()">取消</button>
+                <button type="button" class="btn btn-primary" onclick="importData()">导入</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const USER_KEY = 'finance_users';
+        const SESSION_KEY = 'finance_session';
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('finance_theme', newTheme);
+            document.getElementById('themeToggle').textContent = newTheme === 'dark' ? '☀️' : '🌙';
+            document.getElementById('darkModeToggle').checked = newTheme === 'dark';
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('finance_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            document.getElementById('themeToggle').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+            document.getElementById('darkModeToggle').checked = savedTheme === 'dark';
+        }
+
+        function getSession() {
+            try {
+                return JSON.parse(localStorage.getItem(SESSION_KEY));
+            } catch {
+                return null;
+            }
+        }
+
+        function getUsers() {
+            try {
+                return JSON.parse(localStorage.getItem(USER_KEY)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem(USER_KEY, JSON.stringify(users));
+        }
+
+        function updateSession(session) {
+            localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        }
+
+        function checkUserSession() {
+            const session = getSession();
+            const userSection = document.getElementById('userSection');
+            const navProfile = document.getElementById('navProfile');
+
+            if (session) {
+                if (session.avatar && session.avatar.startsWith('data:image')) {
+                    userSection.innerHTML = `
+                        <a href="profile.html" class="user-avatar" title="${session.username}" style="background-image: url(${session.avatar}); background-size: cover; background-position: center;">👤</a>
+                    `;
+                } else {
+                    userSection.innerHTML = `
+                        <a href="profile.html" class="user-avatar" title="${session.username}">${session.avatar}</a>
+                    `;
+                }
+                if (navProfile) navProfile.style.display = '';
+            } else {
+                userSection.innerHTML = `<a href="login.html" class="nav-login">登录</a>`;
+                if (navProfile) navProfile.style.display = 'none';
+            }
+        }
+
+        function loadProfile() {
+            const session = getSession();
+            if (!session) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const profileAvatar = document.getElementById('profileAvatar');
+            if (session.avatar && session.avatar.startsWith('data:image')) {
+                profileAvatar.textContent = '';
+                profileAvatar.style.backgroundImage = `url(${session.avatar})`;
+                profileAvatar.style.backgroundSize = 'cover';
+                profileAvatar.style.backgroundPosition = 'center';
+            } else {
+                profileAvatar.textContent = session.avatar;
+                profileAvatar.style.backgroundImage = '';
+            }
+
+            document.getElementById('profileName').textContent = session.username;
+            document.getElementById('profileEmail').textContent = session.email;
+
+            const users = getUsers();
+            const user = users.find(u => u.username === session.username);
+            if (user && user.createdAt) {
+                const createdDate = new Date(user.createdAt);
+                const now = new Date();
+                const days = Math.floor((now - createdDate) / (1000 * 60 * 60 * 24));
+                document.getElementById('memberDays').textContent = days;
+            }
+
+            finance.loadAll();
+            document.getElementById('totalTransactions').textContent = finance.transactions.length;
+            document.getElementById('accountCount').textContent = finance.accounts.length;
+        }
+
+        const avatarUrls = [
+            'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1448375240586-882707db888b?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1435224668334-0f82ec57b605?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1448375240586-882707db888b?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1435224668334-0f82ec57b605?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1500964757637-c85e8a162699?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1476820865390-c52aeebb9891?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1493606374473-9026363a8033?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1448375240586-882707db888b?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=150&h=150&fit=crop',
+            'https://images.unsplash.com/photo-1435224668334-0f82ec57b605?w=150&h=150&fit=crop'
+        ];
+
+        function showAvatarModal() {
+            const session = getSession();
+            const modal = document.getElementById('avatarModal');
+            const grid = document.getElementById('avatarGrid');
+
+            grid.innerHTML = avatarUrls.map(url => `
+                <div class="avatar-option ${session.avatar === url ? 'selected' : ''}"
+                     onclick="selectAvatar('${url}')">
+                    <img src="${url}" alt="头像" class="avatar-image">
+                </div>
+            `).join('');
+
+            modal.classList.add('show');
+        }
+
+        function closeAvatarModal() {
+            document.getElementById('avatarModal').classList.remove('show');
+        }
+
+        function selectAvatar(url) {
+            const session = getSession();
+            session.avatar = url;
+            updateSession(session);
+
+            const users = getUsers();
+            const userIndex = users.findIndex(u => u.username === session.username);
+            if (userIndex !== -1) {
+                users[userIndex].avatar = url;
+                saveUsers(users);
+            }
+
+            const profileAvatar = document.getElementById('profileAvatar');
+            profileAvatar.textContent = '';
+            profileAvatar.style.backgroundImage = `url(${url})`;
+            profileAvatar.style.backgroundSize = 'cover';
+            profileAvatar.style.backgroundPosition = 'center';
+            closeAvatarModal();
+
+            document.querySelectorAll('.avatar-option').forEach(opt => {
+                opt.classList.toggle('selected', opt.querySelector('img').src === url);
+            });
+        }
+
+        function selectCustomAvatar(dataUrl) {
+            const session = getSession();
+            session.avatar = dataUrl;
+            updateSession(session);
+
+            const users = getUsers();
+            const userIndex = users.findIndex(u => u.username === session.username);
+            if (userIndex !== -1) {
+                users[userIndex].avatar = dataUrl;
+                saveUsers(users);
+            }
+
+            const profileAvatar = document.getElementById('profileAvatar');
+            profileAvatar.textContent = '';
+            profileAvatar.style.backgroundImage = `url(${dataUrl})`;
+            profileAvatar.style.backgroundSize = 'cover';
+            profileAvatar.style.backgroundPosition = 'center';
+            closeAvatarModal();
+        }
+
+        document.getElementById('avatarInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    selectCustomAvatar(event.target.result);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function showEditProfileModal() {
+            const session = getSession();
+            document.getElementById('editUsername').value = session.username;
+            document.getElementById('editEmail').value = session.email;
+            document.getElementById('editProfileModal').classList.add('show');
+        }
+
+        function closeEditProfileModal() {
+            document.getElementById('editProfileModal').classList.remove('show');
+        }
+
+        document.getElementById('editProfileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const session = getSession();
+            const newUsername = document.getElementById('editUsername').value.trim();
+            const newEmail = document.getElementById('editEmail').value.trim();
+            
+            const users = getUsers();
+            const userIndex = users.findIndex(u => u.username === session.username);
+            
+            if (userIndex !== -1) {
+                users[userIndex].username = newUsername;
+                users[userIndex].email = newEmail;
+                saveUsers(users);
+                
+                session.username = newUsername;
+                session.email = newEmail;
+                updateSession(session);
+                
+                document.getElementById('profileName').textContent = newUsername;
+                document.getElementById('profileEmail').textContent = newEmail;
+            }
+            
+            closeEditProfileModal();
+        });
+
+        function showPasswordModal() {
+            document.getElementById('passwordForm').reset();
+            document.getElementById('passwordModal').classList.add('show');
+        }
+
+        function closePasswordModal() {
+            document.getElementById('passwordModal').classList.remove('show');
+        }
+
+        document.getElementById('passwordForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const session = getSession();
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmNewPassword').value;
+            
+            if (newPassword !== confirmPassword) {
+                alert('两次输入的新密码不一致');
+                return;
+            }
+            
+            const users = getUsers();
+            const userIndex = users.findIndex(u => u.username === session.username);
+            
+            if (userIndex !== -1 && users[userIndex].password === currentPassword) {
+                users[userIndex].password = newPassword;
+                saveUsers(users);
+                alert('密码修改成功！');
+                closePasswordModal();
+            } else {
+                alert('当前密码错误');
+            }
+        });
+
+        function exportData() {
+            const data = {
+                transactions: finance.transactions,
+                accounts: finance.accounts,
+                budgets: finance.budgets,
+                goals: finance.goals,
+                recurringTransactions: finance.recurringTransactions,
+                exportTime: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `finance_backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function showImportModal() {
+            document.getElementById('importModal').classList.add('show');
+        }
+
+        function closeImportModal() {
+            document.getElementById('importModal').classList.remove('show');
+            document.getElementById('importFile').value = '';
+        }
+
+        function importData() {
+            const fileInput = document.getElementById('importFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('请选择备份文件');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if (data.transactions) {
+                        localStorage.setItem('finance_records', JSON.stringify(data.transactions));
+                    }
+                    if (data.accounts) {
+                        localStorage.setItem('finance_accounts', JSON.stringify(data.accounts));
+                    }
+                    if (data.budgets) {
+                        localStorage.setItem('finance_budgets', JSON.stringify(data.budgets));
+                    }
+                    if (data.goals) {
+                        localStorage.setItem('finance_goals', JSON.stringify(data.goals));
+                    }
+                    if (data.recurringTransactions) {
+                        localStorage.setItem('finance_recurring', JSON.stringify(data.recurringTransactions));
+                    }
+                    
+                    alert('数据导入成功！');
+                    closeImportModal();
+                    loadProfile();
+                } catch (error) {
+                    alert('文件格式错误，导入失败');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function showHelpModal() {
+            alert('💰 个人财务追踪器使用指南\n\n1. 在主页添加您的收支记录\n2. 在账户页面管理多个账户\n3. 在预算目标页面设置预算\n4. 在周期账务页面管理定期收支\n5. 在统计报表页面查看分析报告');
+        }
+
+        function showAboutModal() {
+            alert('💰 个人财务追踪器\n\n版本：1.0.0\n\n帮助您轻松管理个人财务，跟踪收支情况，实现财务目标。');
+        }
+
+        function clearAllData() {
+            if (confirm('警告！此操作将清除所有财务数据，且不可恢复！确定要继续吗？')) {
+                if (confirm('再次确认：您确定要清除所有数据吗？')) {
+                    localStorage.removeItem('finance_records');
+                    localStorage.removeItem('finance_accounts');
+                    localStorage.removeItem('finance_budgets');
+                    localStorage.removeItem('finance_goals');
+                    localStorage.removeItem('finance_recurring');
+                    alert('所有数据已清除');
+                    loadProfile();
+                }
+            }
+        }
+
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                localStorage.removeItem(SESSION_KEY);
+                window.location.href = 'login.html';
+            }
+        }
+
+        document.getElementById('darkModeToggle').addEventListener('change', function() {
+            toggleTheme();
+        });
+
+        document.getElementById('budgetAlertToggle').addEventListener('change', function() {
+            localStorage.setItem('budget_alert', this.checked);
+        });
+
+        document.getElementById('emailAlertToggle').addEventListener('change', function() {
+            localStorage.setItem('email_alert', this.checked);
+        });
+
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.classList.remove('show');
+                }
+            });
+        };
+
+        loadTheme();
+        checkUserSession();
+        loadProfile();
+    </script>
+</body>
+</html>

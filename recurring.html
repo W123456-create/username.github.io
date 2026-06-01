@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>周期账务 - 个人财务追踪器</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff6b9d;
+            --primary-hover: #ff4785;
+            --primary-gradient: linear-gradient(135deg, #ff6b9d, #c44569);
+            --success-color: #2ed573;
+            --danger-color: #ff4757;
+            --warning-color: #ffa502;
+            --bg-color: #fff5f7;
+            --card-bg: #ffffff;
+            --input-bg: #fff0f3;
+            --border-color: #ffdde1;
+            --text-primary: #2d3436;
+            --text-secondary: #636e72;
+            --text-light: #b2bec3;
+            --income-color: #2ed573;
+            --expense-color: #ff6b9d;
+            --shadow-sm: 0 2px 4px 0 rgba(255, 107, 157, 0.1);
+            --shadow-md: 0 6px 12px -2px rgba(255, 107, 157, 0.15), 0 3px 6px -2px rgba(255, 107, 157, 0.1);
+            --shadow-lg: 0 12px 24px -4px rgba(255, 107, 157, 0.2), 0 6px 12px -4px rgba(255, 107, 157, 0.15);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.3s ease;
+        }
+        [data-theme="dark"] {
+            --bg-color: #1a1a2e;
+            --card-bg: #16213e;
+            --input-bg: #1f2937;
+            --border-color: #374151;
+            --text-primary: #f3f4f6;
+            --text-secondary: #d1d5db;
+            --text-light: #9ca3af;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.4);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            transition: background-color var(--transition-normal), color var(--transition-normal);
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: var(--spacing-lg); }
+
+        .navbar {
+            background: var(--card-bg);
+            box-shadow: var(--shadow-md);
+            padding: 0 var(--spacing-lg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+        }
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+        .navbar-brand:hover { color: var(--primary-color); }
+        .navbar-links {
+            display: flex;
+            gap: var(--spacing-xs);
+        }
+        .nav-link {
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all var(--transition-fast);
+        }
+        .nav-link:hover { background: var(--input-bg); color: var(--text-primary); }
+        .nav-link.active { background: var(--primary-color); color: white; }
+        .navbar-right { display: flex; align-items: center; gap: var(--spacing-md); }
+        .theme-toggle {
+            padding: 8px 12px;
+            background: var(--input-bg);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 18px;
+            transition: all var(--transition-fast);
+        }
+        .theme-toggle:hover { background: var(--primary-color); border-color: var(--primary-color); color: white; }
+        .user-section { display: flex; align-items: center; gap: var(--spacing-sm); }
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: white;
+        }
+        .nav-login {
+            padding: 6px 12px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .nav-login:hover { background: var(--primary-hover); }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-xl);
+        }
+        .page-title { font-size: 28px; font-weight: 700; }
+        .page-subtitle { font-size: 14px; color: var(--text-secondary); margin-top: var(--spacing-xs); }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+        .stat-card {
+            background: var(--card-bg);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+        }
+        .stat-card-header { display: flex; align-items: center; gap: var(--spacing-sm); margin-bottom: var(--spacing-md); }
+        .stat-card-icon { font-size: 24px; }
+        .stat-card-label { font-size: 14px; color: var(--text-secondary); font-weight: 500; }
+        .stat-card-value { font-size: 28px; font-weight: 700; margin-bottom: var(--spacing-xs); }
+        .stat-card-value.income { color: var(--income-color); }
+        .stat-card-value.expense { color: var(--expense-color); }
+        .stat-card-subtitle { font-size: 13px; color: var(--text-light); }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .card-title { font-size: 18px; font-weight: 600; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+        }
+        .form-group { margin-bottom: var(--spacing-md); }
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-xs);
+        }
+        .form-input, .form-select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            transition: border-color var(--transition-fast);
+        }
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        .btn-primary { background: var(--primary-color); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-success { background: var(--success-color); color: white; }
+        .btn-success:hover { opacity: 0.9; }
+        .btn-danger { background: var(--danger-color); color: white; }
+        .btn-danger:hover { opacity: 0.9; }
+
+        .recurring-list { display: flex; flex-direction: column; gap: var(--spacing-md); }
+        .recurring-item {
+            display: flex;
+            align-items: center;
+            padding: var(--spacing-md);
+            background: var(--input-bg);
+            border-radius: var(--radius-md);
+            gap: var(--spacing-md);
+        }
+        .recurring-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        .recurring-icon.income { background: rgba(16, 185, 129, 0.2); }
+        .recurring-icon.expense { background: rgba(239, 68, 68, 0.2); }
+        .recurring-info { flex: 1; }
+        .recurring-name { font-weight: 600; font-size: 16px; }
+        .recurring-schedule { font-size: 13px; color: var(--text-secondary); }
+        .recurring-amount {
+            text-align: right;
+            font-size: 16px;
+            font-weight: 700;
+        }
+        .recurring-amount.income { color: var(--income-color); }
+        .recurring-amount.expense { color: var(--expense-color); }
+        .recurring-actions { display: flex; gap: var(--spacing-sm); }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-xl);
+            color: var(--text-secondary);
+        }
+        .empty-state-icon { font-size: 48px; margin-bottom: var(--spacing-md); }
+        .empty-state-text { font-size: 14px; }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: var(--spacing-md);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .pending-list { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+        .pending-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--input-bg);
+            border-radius: var(--radius-md);
+        }
+        .pending-info { display: flex; align-items: center; gap: var(--spacing-sm); }
+        .pending-icon { font-size: 18px; }
+        .pending-name { font-size: 14px; font-weight: 500; }
+        .pending-date { font-size: 12px; color: var(--text-secondary); }
+        .pending-actions { display: flex; gap: var(--spacing-xs); }
+        .btn-sm { padding: 4px 10px; font-size: 12px; }
+
+        .info-box {
+            background: rgba(99, 102, 241, 0.1);
+            border-left: 4px solid var(--primary-color);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-lg);
+        }
+        .info-box-title { font-weight: 600; font-size: 14px; margin-bottom: var(--spacing-xs); }
+        .info-box-text { font-size: 13px; color: var(--text-secondary); }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="index.html" class="navbar-brand">💰 个人财务追踪器</a>
+            <div class="navbar-links">
+                <a href="index.html" class="nav-link">📊 主页</a>
+                <a href="accounts.html" class="nav-link">🏦 账户</a>
+                <a href="budgets.html" class="nav-link">📊 预算目标</a>
+                <a href="recurring.html" class="nav-link active">🔄 周期账务</a>
+                <a href="reports.html" class="nav-link">📈 统计报表</a>
+                <a href="profile.html" class="nav-link" id="navProfile">👤 个人中心</a>
+            </div>
+            <div class="navbar-right">
+                <div class="user-section" id="userSection">
+                    <a href="login.html" class="nav-login" id="navLogin">登录</a>
+                </div>
+                <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">🔄 周期账务</h1>
+                <p class="page-subtitle">管理定期收入和支出，自动生成账务记录</p>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-icon">🔄</span>
+                    <span class="stat-card-label">定期收入</span>
+                </div>
+                <div class="stat-card-value income" id="monthlyIncome">¥0.00</div>
+                <div class="stat-card-subtitle">预计每月</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-icon">📉</span>
+                    <span class="stat-card-label">定期支出</span>
+                </div>
+                <div class="stat-card-value expense" id="monthlyExpense">¥0.00</div>
+                <div class="stat-card-subtitle">预计每月</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-icon">📊</span>
+                    <span class="stat-card-label">净现金流</span>
+                </div>
+                <div class="stat-card-value" id="netCashflow">¥0.00</div>
+                <div class="stat-card-subtitle">每月差额</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-icon">⏰</span>
+                    <span class="stat-card-label">待处理</span>
+                </div>
+                <div class="stat-card-value" id="pendingCount">0</div>
+                <div class="stat-card-subtitle">即将到期</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">➕ 添加周期性账务</h2>
+            </div>
+
+            <div class="info-box">
+                <div class="info-box-title">💡 提示</div>
+                <div class="info-box-text">设置定期账务后，系统会在指定日期自动为您生成账务记录。您也可以手动触发生成。</div>
+            </div>
+
+            <form id="addRecurringForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">账务名称</label>
+                        <input type="text" class="form-input" id="recurringName" placeholder="例如：月薪、房租" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">类型</label>
+                        <select class="form-select" id="recurringType" required>
+                            <option value="income">💰 收入</option>
+                            <option value="expense">💸 支出</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">金额</label>
+                        <input type="number" class="form-input" id="recurringAmount" placeholder="0.00" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">执行日期（每月）</label>
+                        <input type="number" class="form-input" id="recurringDay" placeholder="1-28" min="1" max="28" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">账户</label>
+                        <select class="form-select" id="recurringAccount" required>
+                            <option value="">选择账户</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">添加周期性账务</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">📋 周期性账务列表</h2>
+            </div>
+            <div class="recurring-list" id="recurringList">
+                <div class="empty-state">
+                    <div class="empty-state-icon">🔄</div>
+                    <div class="empty-state-text">暂无周期性账务</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">⏰ 待处理账务</h2>
+                <button class="btn btn-success" onclick="processAllPending()">全部生成</button>
+            </div>
+            <div class="pending-list" id="pendingList">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📅</div>
+                    <div class="empty-state-text">暂无待处理账务</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script>
+        const SESSION_KEY = 'finance_session';
+
+        function checkUserSession() {
+            const session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+            const userSection = document.getElementById('userSection');
+            const navProfile = document.getElementById('navProfile');
+            
+            if (session) {
+                if (session.avatar && session.avatar.startsWith('data:image')) {
+                    userSection.innerHTML = `
+                        <a href="profile.html" class="user-avatar" title="${session.username}" style="background-image: url(${session.avatar}); background-size: cover; background-position: center;">👤</a>
+                    `;
+                } else {
+                    userSection.innerHTML = `
+                        <a href="profile.html" class="user-avatar" title="${session.username}">${session.avatar}</a>
+                    `;
+                }
+                if (navProfile) navProfile.style.display = '';
+            } else {
+                userSection.innerHTML = `<a href="login.html" class="nav-login">登录</a>`;
+                if (navProfile) navProfile.style.display = 'none';
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('finance_theme', newTheme);
+            document.getElementById('themeToggle').textContent = newTheme === 'dark' ? '☀️' : '🌙';
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('finance_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            document.getElementById('themeToggle').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+        }
+
+        function loadAccounts() {
+            finance.loadAccounts();
+            const accountSelect = document.getElementById('recurringAccount');
+            accountSelect.innerHTML = '<option value="">选择账户</option>';
+            finance.accounts.forEach(account => {
+                const typeInfo = ACCOUNT_TYPES[account.type];
+                accountSelect.innerHTML += `<option value="${account.id}">${typeInfo.emoji} ${account.name}</option>`;
+            });
+        }
+
+        function updateStats() {
+            finance.loadRecurring();
+
+            let monthlyIncome = 0;
+            let monthlyExpense = 0;
+            const today = new Date();
+            let pendingCount = 0;
+
+            finance.recurringTransactions.forEach(r => {
+                if (r.type === 'income') {
+                    monthlyIncome += parseFloat(r.amount);
+                } else {
+                    monthlyExpense += parseFloat(r.amount);
+                }
+
+                if (r.day >= today.getDate()) {
+                    pendingCount++;
+                }
+            });
+
+            const netCashflow = monthlyIncome - monthlyExpense;
+
+            document.getElementById('monthlyIncome').textContent = finance.formatCurrency(monthlyIncome);
+            document.getElementById('monthlyExpense').textContent = finance.formatCurrency(monthlyExpense);
+            document.getElementById('netCashflow').textContent = finance.formatCurrency(netCashflow);
+            document.getElementById('netCashflow').className = `stat-card-value ${netCashflow >= 0 ? 'income' : 'expense'}`;
+            document.getElementById('pendingCount').textContent = pendingCount;
+        }
+
+        function renderRecurring() {
+            finance.loadRecurring();
+            const recurringList = document.getElementById('recurringList');
+
+            if (finance.recurringTransactions.length === 0) {
+                recurringList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔄</div>
+                        <div class="empty-state-text">暂无周期性账务</div>
+                    </div>
+                `;
+                return;
+            }
+
+            recurringList.innerHTML = finance.recurringTransactions.map(r => {
+                const account = finance.accounts.find(a => a.id === r.accountId);
+                const accountName = account ? account.name : '未知账户';
+                const typeClass = r.type === 'income' ? 'income' : 'expense';
+                const typeIcon = r.type === 'income' ? '💰' : '💸';
+
+                return `
+                    <div class="recurring-item">
+                        <div class="recurring-icon ${typeClass}">${typeIcon}</div>
+                        <div class="recurring-info">
+                            <div class="recurring-name">${r.name}</div>
+                            <div class="recurring-schedule">每月 ${r.day} 日 · ${accountName}</div>
+                        </div>
+                        <div class="recurring-amount ${typeClass}">
+                            ${r.type === 'income' ? '+' : '-'}${finance.formatCurrency(r.amount)}
+                        </div>
+                        <div class="recurring-actions">
+                            <button class="btn btn-success btn-sm" onclick="processRecurring(${r.id})">生成</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteRecurring(${r.id})">删除</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderPending() {
+            const today = new Date();
+            const currentMonth = today.getMonth();
+            const currentYear = today.getFullYear();
+
+            const pending = finance.recurringTransactions.filter(r => {
+                if (r.day < today.getDate()) return false;
+
+                const existing = finance.transactions.find(t => {
+                    const tDate = new Date(t.date);
+                    return t.name === r.name &&
+                           tDate.getMonth() === currentMonth &&
+                           tDate.getFullYear() === currentYear &&
+                           tDate.getDate() === r.day;
+                });
+
+                return !existing;
+            });
+
+            const pendingList = document.getElementById('pendingList');
+
+            if (pending.length === 0) {
+                pendingList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📅</div>
+                        <div class="empty-state-text">暂无待处理账务</div>
+                    </div>
+                `;
+                return;
+            }
+
+            pendingList.innerHTML = pending.map(r => {
+                const nextDate = new Date(currentYear, currentMonth, r.day);
+                const typeClass = r.type === 'income' ? 'income' : 'expense';
+                const typeIcon = r.type === 'income' ? '💰' : '💸';
+
+                return `
+                    <div class="pending-item">
+                        <div class="pending-info">
+                            <span class="pending-icon">${typeIcon}</span>
+                            <span class="pending-name">${r.name}</span>
+                            <span class="pending-date">${nextDate.getMonth() + 1}月${r.day}日</span>
+                        </div>
+                        <div class="pending-actions">
+                            <button class="btn btn-success btn-sm" onclick="processRecurring(${r.id})">生成</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function processRecurring(id) {
+            const recurring = finance.recurringTransactions.find(r => r.id === id);
+            if (!recurring) return;
+
+            const today = new Date();
+            const transaction = finance.addTransaction({
+                name: recurring.name,
+                type: recurring.type,
+                amount: recurring.amount,
+                category: recurring.type === 'income' ? 'salary' : 'other',
+                accountId: recurring.accountId,
+                date: today.toISOString().split('T')[0],
+                note: '自动生成'
+            });
+
+            alert(`${recurring.name} 已生成！金额：${finance.formatCurrency(recurring.amount)}`);
+            renderPending();
+            updateStats();
+        }
+
+        function processAllPending() {
+            const today = new Date();
+            const currentMonth = today.getMonth();
+            const currentYear = today.getFullYear();
+
+            let count = 0;
+            finance.recurringTransactions.forEach(r => {
+                if (r.day >= today.getDate()) {
+                    const existing = finance.transactions.find(t => {
+                        const tDate = new Date(t.date);
+                        return t.name === r.name &&
+                               tDate.getMonth() === currentMonth &&
+                               tDate.getFullYear() === currentYear &&
+                               tDate.getDate() === r.day;
+                    });
+
+                    if (!existing) {
+                        finance.addTransaction({
+                            name: r.name,
+                            type: r.type,
+                            amount: r.amount,
+                            category: r.type === 'income' ? 'salary' : 'other',
+                            accountId: r.accountId,
+                            date: today.toISOString().split('T')[0],
+                            note: '自动生成'
+                        });
+                        count++;
+                    }
+                }
+            });
+
+            if (count > 0) {
+                alert(`已生成 ${count} 条账务记录！`);
+            } else {
+                alert('没有需要生成的新账务。');
+            }
+
+            renderPending();
+            updateStats();
+        }
+
+        function deleteRecurring(id) {
+            if (confirm('确定要删除这个周期性账务吗？')) {
+                finance.deleteRecurring(id);
+                renderRecurring();
+                renderPending();
+                updateStats();
+            }
+        }
+
+        document.getElementById('addRecurringForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('recurringName').value;
+            const type = document.getElementById('recurringType').value;
+            const amount = parseFloat(document.getElementById('recurringAmount').value);
+            const day = parseInt(document.getElementById('recurringDay').value);
+            const accountId = document.getElementById('recurringAccount').value;
+
+            if (!accountId) {
+                alert('请选择账户');
+                return;
+            }
+
+            finance.addRecurring(name, type, amount, day, accountId);
+            document.getElementById('recurringName').value = '';
+            document.getElementById('recurringAmount').value = '';
+            document.getElementById('recurringDay').value = '';
+
+            renderRecurring();
+            renderPending();
+            updateStats();
+        });
+
+        loadTheme();
+        checkUserSession();
+        finance.loadAll();
+        loadAccounts();
+        updateStats();
+        renderRecurring();
+        renderPending();
+    </script>
+</body>
+</html>
